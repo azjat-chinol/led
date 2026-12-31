@@ -1,507 +1,108 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Joyor T10 — Motor Temp HUD</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg-base: #0a0a0f;
-      --accent: #00f0ff;       /* Cool cyan default */
-      --accent-secondary: #8b5cf6;
-      --accent-glow: rgba(0, 240, 255, 0.28);
-      --accent-soft: rgba(0, 240, 255, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: var(--bg-base);
-      color: #f1f5f9;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 50% 42%, var(--accent-soft) 0%, transparent 58%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 42px 42px, 42px 42px;
-      transition: background-image 0.5s ease;
-    }
-
-    .font-mono-tech {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
-
-    /* Subtle glass panel */
-    .hud-card {
-      background: rgba(15, 17, 26, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-
-    /* Glowing SVG arc transition */
-    .gauge-arc {
-      transition:
-        stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        stroke 0.4s ease,
-        filter 0.4s ease;
-      filter: drop-shadow(0 0 10px var(--accent-glow)) drop-shadow(0 0 22px var(--accent-glow));
-    }
-
-    /* Ambient center glow behind the number */
-    .temp-glow {
-      text-shadow: 0 0 28px var(--accent-glow);
-      transition: color 0.4s ease, text-shadow 0.4s ease;
-    }
-
-    /* Dynamic pulse animations for WARN / CRIT / FAULT */
-    @keyframes pulse-warn {
-      0%, 100% { filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.45)); }
-      50% { filter: drop-shadow(0 0 26px rgba(249, 115, 22, 0.85)); }
-    }
-
-    @keyframes pulse-crit {
-      0%, 100% { filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.55)); transform: scale(1); }
-      50% { filter: drop-shadow(0 0 34px rgba(239, 68, 68, 0.95)); transform: scale(1.015); }
-    }
-
-    .state-warn .gauge-arc {
-      animation: pulse-warn 1.8s ease-in-out infinite;
-    }
-
-    .state-crit .gauge-arc,
-    .state-fault .gauge-arc {
-      animation: pulse-crit 1s ease-in-out infinite;
-    }
-
-    /* Primary action button glow */
-    .btn-connect {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
-      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-      box-shadow: 0 0 20px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.25s ease;
-    }
-
-    .btn-connect:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--accent) 18%, transparent);
-      box-shadow: 0 0 28px var(--accent-glow);
-      transform: translateY(-1px);
-    }
-
-    .btn-connect:active:not(:disabled) {
-      transform: translateY(0px) scale(0.985);
-    }
-
-    .status-dot {
-      transition: background-color 0.3s ease, box-shadow 0.3s ease;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor temp</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+       justify-content:center;gap:18px;font-family:system-ui,sans-serif;color:#fff;
+       background:radial-gradient(circle at 50% 30%,#1b2436,#07090f 70%)}
+  h1{margin:0;font-size:14px;letter-spacing:6px;color:#7f8aa3;font-weight:600}
+  svg{width:92vw;max-width:420px}
+  #t{font-size:64px;font-weight:800;fill:#fff}
+  .tick{font-size:12px;fill:#7f8aa3}
+  #fill{transition:stroke-dashoffset .6s ease,stroke .3s}
+  #needle{transition:transform .6s ease;transform-origin:150px 150px}
+  #state{font-size:22px;font-weight:700;letter-spacing:2px}
+  #s{color:#7f8aa3;font-size:14px}
+  button{font-size:17px;padding:14px 18px;border:1px solid #2a3550;border-radius:14px;
+         background:#121a2b;color:#aab4cc}
+  button.on{background:#2563eb;border-color:#60a5fa;color:#fff;box-shadow:0 0 18px #2563eb88}
+  .row{display:flex;gap:10px}
+  #c{width:260px;color:#fff;font-weight:700}
+</style>
 </head>
-<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+<body>
+<h1>MOTOR TEMP</h1>
+<svg viewBox="0 0 300 245">
+  <g fill="none" stroke-linecap="butt">
+    <path d="M46 210 A120 120 0 1 1 254 210" stroke="#1d263b" stroke-width="20" pathLength="120"/>
+    <path id="fill" d="M46 210 A120 120 0 1 1 254 210" stroke="#22c55e" stroke-width="20"
+          pathLength="120" stroke-dasharray="120 120" stroke-dashoffset="120"/>
+    <path d="M32.1 218 A136 136 0 1 1 267.9 218" stroke="#f59e0b" stroke-width="4" pathLength="120" stroke-dasharray="0 80 20 20"/>
+    <path d="M32.1 218 A136 136 0 1 1 267.9 218" stroke="#ef4444" stroke-width="4" pathLength="120" stroke-dasharray="0 100 20"/>
+  </g>
+  <g id="needle" style="transform:rotate(-120deg)">
+    <path d="M147 62 L150 40 L153 62 Z" fill="#fff"/>
+  </g>
+  <text id="t" x="150" y="168" text-anchor="middle">--</text>
+  <text class="tick" x="62" y="222">0</text>
+  <text class="tick" x="220" y="222">120</text>
+</svg>
+<div id="state">OFFLINE</div>
+<div id="s">not connected</div>
+<div class="row">
+  <button data-m="l">Low 30s</button>
+  <button data-m="m">Med 5s</button>
+  <button data-m="h" class="on">High 1s</button>
+</div>
+<button id="c">Connect</button>
+<script>
+const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+      RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e',
+      TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const t=document.getElementById('t'), s=document.getElementById('s');
+const modes=document.querySelectorAll('[data-m]');
+let rx=null, mode='h', last=0;
 
-  <!-- Main HUD Container -->
-  <main id="hudRoot" class="hud-card w-full max-w-md rounded-3xl p-6 sm:p-8 flex flex-col items-center relative">
-
-    <!-- Top Header: Device Label & Status Pill -->
-    <div class="w-full flex items-center justify-between gap-3 mb-6">
-      <div class="flex flex-col">
-        <span class="text-[11px] uppercase tracking-[0.22em] text-slate-400 font-semibold">Joyor T10</span>
-        <span class="text-sm font-medium text-slate-200 tracking-wide">Motor Temp</span>
-      </div>
-
-      <div id="statusPill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08]">
-        <span id="statusDot" class="status-dot w-2 h-2 rounded-full bg-slate-500"></span>
-        <span id="statusText" class="text-xs font-medium tracking-wide text-slate-300">Disconnected</span>
-      </div>
-    </div>
-
-    <!-- Circular Arc Gauge -->
-    <div class="relative w-full max-w-[290px] aspect-square flex items-center justify-center my-1">
-      <svg viewBox="0 0 260 260" class="w-full h-full overflow-visible" aria-label="Motor temperature gauge">
-        <defs>
-          <linearGradient id="arcGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop id="gradStart" offset="0%" stop-color="#8b5cf6" />
-            <stop id="gradEnd" offset="100%" stop-color="#00f0ff" />
-          </linearGradient>
-        </defs>
-
-        <!-- Outer subtle decorative ring -->
-        <circle
-          cx="130" cy="130" r="118"
-          fill="none"
-          stroke="rgba(255,255,255,0.04)"
-          stroke-width="1"
-          stroke-dasharray="4 6"
-        />
-
-        <!-- Background Track Arc (270 degrees, rotated so gap is at bottom) -->
-        <circle
-          id="trackArc"
-          cx="130" cy="130" r="102"
-          fill="none"
-          stroke="rgba(255,255,255,0.07)"
-          stroke-width="12"
-          stroke-linecap="round"
-          transform="rotate(135 130 130)"
-        />
-
-        <!-- Active Glowing Arc -->
-        <circle
-          id="activeArc"
-          class="gauge-arc"
-          cx="130" cy="130" r="102"
-          fill="none"
-          stroke="url(#arcGradient)"
-          stroke-width="12"
-          stroke-linecap="round"
-          transform="rotate(135 130 130)"
-        />
-
-        <!-- Min / Max Labels -->
-        <text x="58" y="218" fill="rgba(148,163,184,0.65)" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="middle">0°</text>
-        <text x="202" y="218" fill="rgba(148,163,184,0.65)" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="middle">120°</text>
-      </svg>
-
-      <!-- Center Digital Readout -->
-      <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
-        <div id="tempDisplay" class="font-mono-tech temp-glow text-6xl sm:text-[68px] font-extrabold tracking-tight text-white leading-none flex items-start">
-          <span id="tempValue">--.-</span>
-          <span class="text-2xl sm:text-3xl font-semibold text-slate-400 mt-1.5 ml-0.5">°C</span>
-        </div>
-
-        <div id="stateBadge" class="mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech font-semibold uppercase tracking-[0.2em] text-slate-400 bg-white/[0.04] border border-white/[0.06]">
-          STANDBY
-        </div>
-
-        <!-- Subtle Peak Indicator -->
-        <div class="mt-2.5 flex items-center gap-1.5 text-[11px] font-mono-tech tracking-wider text-slate-400">
-          <span>PEAK:</span>
-          <span id="peakValue" class="text-slate-200 font-semibold">--.-°C</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Primary Controls -->
-    <div class="w-full mt-6 flex flex-col gap-3">
-      <button
-        id="connectBtn"
-        type="button"
-        class="btn-connect w-full py-3.5 px-5 rounded-2xl text-sm font-semibold tracking-wide text-white cursor-pointer flex items-center justify-center gap-2.5"
-      >
-        <svg id="btIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
-        </svg>
-        <span id="connectBtnLabel">Connect to JoyorT10</span>
-      </button>
-
-      <!-- Subtle Inline Error / Notice Box (No alert()) -->
-      <div
-        id="messageBox"
-        class="hidden w-full rounded-xl px-3.5 py-2.5 text-xs text-center font-medium bg-red-500/10 border border-red-500/25 text-red-300"
-      ></div>
-    </div>
-  </main>
-
-  <script>
-    // --- BLE Configuration (matches ESP32 sketch) ---
-    const DEVICE_NAME = 'JoyorT10-MotorTemp';
-    const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
-    const CHAR_UUID = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
-
-    // Gauge Geometry Constants
-    const RADIUS = 102;
-    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-    const ARC_FRACTION = 0.75; // 270° arc
-    const ARC_LENGTH = CIRCUMFERENCE * ARC_FRACTION;
-    const MAX_TEMP_C = 120.0;
-    const POLL_INTERVAL_MS = 1000;
-
-    // --- DOM Elements ---
-    const hudRoot = document.getElementById('hudRoot');
-    const trackArc = document.getElementById('trackArc');
-    const activeArc = document.getElementById('activeArc');
-    const gradStart = document.getElementById('gradStart');
-    const gradEnd = document.getElementById('gradEnd');
-
-    const tempValueEl = document.getElementById('tempValue');
-    const peakValueEl = document.getElementById('peakValue');
-    const stateBadgeEl = document.getElementById('stateBadge');
-
-    const statusDotEl = document.getElementById('statusDot');
-    const statusTextEl = document.getElementById('statusText');
-
-    const connectBtn = document.getElementById('connectBtn');
-    const connectBtnLabel = document.getElementById('connectBtnLabel');
-    const messageBox = document.getElementById('messageBox');
-
-    // Initialize SVG dash lengths
-    trackArc.style.strokeDasharray = `${ARC_LENGTH} ${CIRCUMFERENCE}`;
-    activeArc.style.strokeDasharray = `${ARC_LENGTH} ${CIRCUMFERENCE}`;
-    activeArc.style.strokeDashoffset = `${ARC_LENGTH}`;
-
-    // --- Runtime State ---
-    let bleDevice = null;
-    let tempCharacteristic = null;
-    let pollTimer = null;
-    let lastNotifyAt = 0;
-    let peakTempC = null;
-    let isReading = false;
-    const decoder = new TextDecoder('utf-8');
-
-    // --- UI Helpers ---
-    function showMessage(text) {
-      if (!text) {
-        messageBox.classList.add('hidden');
-        messageBox.textContent = '';
-        return;
-      }
-      messageBox.textContent = text;
-      messageBox.classList.remove('hidden');
-    }
-
-    function setConnectionUI(mode, label) {
-      statusTextEl.textContent = label;
-      statusDotEl.className = 'status-dot w-2 h-2 rounded-full';
-
-      if (mode === 'connected') {
-        statusDotEl.style.backgroundColor = '#10b981';
-        statusDotEl.style.boxShadow = '0 0 10px rgba(16,185,129,0.8)';
-        connectBtnLabel.textContent = 'Disconnect';
-      } else if (mode === 'connecting') {
-        statusDotEl.style.backgroundColor = '#f59e0b';
-        statusDotEl.style.boxShadow = '0 0 10px rgba(245,158,11,0.8)';
-        connectBtnLabel.textContent = 'Connecting...';
-      } else if (mode === 'fault') {
-        statusDotEl.style.backgroundColor = '#ef4444';
-        statusDotEl.style.boxShadow = '0 0 10px rgba(239,68,68,0.9)';
-        connectBtnLabel.textContent = 'Disconnect';
-      } else {
-        statusDotEl.style.backgroundColor = '#64748b';
-        statusDotEl.style.boxShadow = 'none';
-        connectBtnLabel.textContent = 'Connect to JoyorT10';
-      }
-    }
-
-    function applyTheme(tempC, stateStr) {
-      const root = document.documentElement;
-      hudRoot.classList.remove('state-warn', 'state-crit', 'state-fault');
-
-      if (stateStr === 'FAULT') {
-        root.style.setProperty('--accent', '#ef4444');
-        root.style.setProperty('--accent-glow', 'rgba(239, 68, 68, 0.5)');
-        root.style.setProperty('--accent-soft', 'rgba(239, 68, 68, 0.16)');
-        gradStart.setAttribute('stop-color', '#dc2626');
-        gradEnd.setAttribute('stop-color', '#f87171');
-        hudRoot.classList.add('state-fault');
-        stateBadgeEl.textContent = 'FAULT';
-        stateBadgeEl.style.color = '#fca5a5';
-        return;
-      }
-
-      if (tempC >= 100 || stateStr === 'CRIT') {
-        root.style.setProperty('--accent', '#ef4444');
-        root.style.setProperty('--accent-glow', 'rgba(239, 68, 68, 0.55)');
-        root.style.setProperty('--accent-soft', 'rgba(239, 68, 68, 0.18)');
-        gradStart.setAttribute('stop-color', '#f97316');
-        gradEnd.setAttribute('stop-color', '#ef4444');
-        hudRoot.classList.add('state-crit');
-        stateBadgeEl.textContent = 'CRIT';
-        stateBadgeEl.style.color = '#fca5a5';
-      } else if (tempC >= 80 || stateStr === 'WARN') {
-        root.style.setProperty('--accent', '#f97316');
-        root.style.setProperty('--accent-glow', 'rgba(249, 115, 22, 0.45)');
-        root.style.setProperty('--accent-soft', 'rgba(249, 115, 22, 0.15)');
-        gradStart.setAttribute('stop-color', '#facc15');
-        gradEnd.setAttribute('stop-color', '#f97316');
-        hudRoot.classList.add('state-warn');
-        stateBadgeEl.textContent = 'WARN';
-        stateBadgeEl.style.color = '#fdba74';
-      } else if (tempC >= 60) {
-        root.style.setProperty('--accent', '#f59e0b');
-        root.style.setProperty('--accent-glow', 'rgba(245, 158, 11, 0.36)');
-        root.style.setProperty('--accent-soft', 'rgba(245, 158, 11, 0.13)');
-        gradStart.setAttribute('stop-color', '#2dd4bf');
-        gradEnd.setAttribute('stop-color', '#fbbf24');
-        stateBadgeEl.textContent = 'WARM';
-        stateBadgeEl.style.color = '#fde68a';
-      } else {
-        root.style.setProperty('--accent', '#00f0ff');
-        root.style.setProperty('--accent-glow', 'rgba(0, 240, 255, 0.3)');
-        root.style.setProperty('--accent-soft', 'rgba(0, 240, 255, 0.12)');
-        gradStart.setAttribute('stop-color', '#8b5cf6');
-        gradEnd.setAttribute('stop-color', '#00f0ff');
-        stateBadgeEl.textContent = stateStr || 'OK';
-        stateBadgeEl.style.color = '#67e8f9';
-      }
-    }
-
-    function updateGauge(tempC) {
-      const clamped = Math.max(0, Math.min(MAX_TEMP_C, tempC));
-      const ratio = clamped / MAX_TEMP_C;
-      const offset = ARC_LENGTH * (1 - ratio);
-      activeArc.style.strokeDashoffset = `${offset}`;
-    }
-
-    function handlePayload(rawText) {
-      const clean = rawText.trim();
-      if (!clean) return;
-
-      if (clean.startsWith('FAULT')) {
-        tempValueEl.textContent = 'ERR';
-        activeArc.style.strokeDashoffset = '0';
-        applyTheme(0, 'FAULT');
-        setConnectionUI('fault', 'Fault');
-        return;
-      }
-
-      // Expected: "temp_C,R_ohm,raw_adc,state" e.g. "21.3,11577,2004,OK"
-      const parts = clean.split(',');
-      const tempC = parseFloat(parts[0]);
-      const stateStr = (parts[3] || 'OK').trim().toUpperCase();
-
-      if (Number.isNaN(tempC)) return;
-
-      tempValueEl.textContent = tempC.toFixed(1);
-      updateGauge(tempC);
-      applyTheme(tempC, stateStr);
-      setConnectionUI('connected', 'Connected');
-
-      if (peakTempC === null || tempC > peakTempC) {
-        peakTempC = tempC;
-        peakValueEl.textContent = `${peakTempC.toFixed(1)}°C`;
-      }
-    }
-
-    // --- Fallback Manual / Auto Read Poll Loop ---
-    function stopPollLoop() {
-      if (pollTimer !== null) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    }
-
-    function startPollLoop() {
-      stopPollLoop();
-      pollTimer = setInterval(async () => {
-        if (!bleDevice?.gatt?.connected || !tempCharacteristic || isReading) return;
-        // If notifications have been active within the last 1.8s, skip redundant read
-        if (Date.now() - lastNotifyAt < 1800) return;
-
-        try {
-          isReading = true;
-          const value = await tempCharacteristic.readValue();
-          handlePayload(decoder.decode(value));
-        } catch (err) {
-          console.warn('BLE fallback read skipped:', err);
-        } finally {
-          isReading = false;
-        }
-      }, POLL_INTERVAL_MS);
-    }
-
-    // --- BLE Connection Management ---
-    function onCharacteristicChanged(event) {
-      lastNotifyAt = Date.now();
-      handlePayload(decoder.decode(event.target.value));
-    }
-
-    function onDisconnected() {
-      stopPollLoop();
-      tempCharacteristic = null;
-      lastNotifyAt = 0;
-      setConnectionUI('disconnected', 'Disconnected');
-      stateBadgeEl.textContent = 'STANDBY';
-      stateBadgeEl.style.color = '#94a3b8';
-      hudRoot.classList.remove('state-warn', 'state-crit', 'state-fault');
-    }
-
-    async function connectBLE() {
-      showMessage('');
-
-      if (!navigator.bluetooth) {
-        showMessage('Web Bluetooth is not supported here. Use Chrome, Edge, or Brave over HTTPS / localhost.');
-        return;
-      }
-
-      try {
-        setConnectionUI('connecting', 'Scanning...');
-        connectBtn.disabled = true;
-
-        bleDevice = await navigator.bluetooth.requestDevice({
-          filters: [{ name: DEVICE_NAME }],
-          optionalServices: [SERVICE_UUID]
-        });
-
-        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-
-        const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_UUID);
-        tempCharacteristic = await service.getCharacteristic(CHAR_UUID);
-
-        setConnectionUI('connected', 'Connected');
-
-        // 1. Immediate initial read so the UI populates right away
-        try {
-          const initialVal = await tempCharacteristic.readValue();
-          handlePayload(decoder.decode(initialVal));
-        } catch (readErr) {
-          console.warn('Initial read failed:', readErr);
-        }
-
-        // 2. Attempt BLE notifications (with graceful fallback to polling)
-        try {
-          await tempCharacteristic.startNotifications();
-          tempCharacteristic.addEventListener('characteristicvaluechanged', onCharacteristicChanged);
-        } catch (notifyErr) {
-          console.warn('Notifications unavailable, using poll fallback:', notifyErr);
-        }
-
-        // 3. Start fallback poll loop in case CCCD notifications stall
-        startPollLoop();
-      } catch (err) {
-        if (err && err.name === 'NotFoundError') {
-          showMessage('');
-        } else {
-          showMessage(err?.message || 'Could not connect to JoyorT10-MotorTemp.');
-        }
-        onDisconnected();
-      } finally {
-        connectBtn.disabled = false;
-      }
-    }
-
-    function disconnectBLE() {
-      stopPollLoop();
-      if (bleDevice?.gatt?.connected) {
-        bleDevice.gatt.disconnect();
-      } else {
-        onDisconnected();
-      }
-    }
-
-    connectBtn.addEventListener('click', () => {
-      if (bleDevice?.gatt?.connected) {
-        disconnectBLE();
-      } else {
-        connectBLE();
-      }
+const fill=document.getElementById('fill'), needle=document.getElementById('needle'),
+      state=document.getElementById('state');
+function gauge(n,label,color){
+  const v=n===null?0:Math.max(0,Math.min(120,n));
+  t.textContent=n===null?'--':Math.round(n)+'\u00b0';
+  fill.style.strokeDashoffset=120-v;
+  fill.style.stroke=color;
+  needle.style.transform='rotate('+(v*2-120)+'deg)';
+  state.textContent=label; state.style.color=color;
+}
+function show(text){
+  last=Date.now();
+  if(text.startsWith('FAULT')){gauge(null,'SENSOR FAULT','#ef4444');return;}
+  const n=parseFloat(text);
+  if(n>=100) gauge(n,'STOP, LET IT COOL','#ef4444');
+  else if(n>=80) gauge(n,'EASE OFF','#f59e0b');
+  else gauge(n,'ALL GOOD','#22c55e');
+}
+async function sendMode(){
+  if(rx) try{ await rx.writeValue(new TextEncoder().encode(mode)); }
+  catch(e){ s.textContent='send failed, tap again'; }
+}
+modes.forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  modes.forEach(x=>x.classList.toggle('on',x===b));
+  sendMode();
+});
+document.getElementById('c').onclick=async()=>{
+  if(!navigator.bluetooth){s.textContent='This browser has no Bluetooth support';return;}
+  try{
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
+    d.addEventListener('gattserverdisconnected',()=>{
+      rx=null;last=0;gauge(null,'OFFLINE','#7f8aa3');s.textContent='disconnected';
     });
-  </script>
+    const g=await d.gatt.connect();
+    const svc=await g.getPrimaryService(SVC);
+    const tx=await svc.getCharacteristic(TX);
+    tx.addEventListener('characteristicvaluechanged',
+      e=>show(new TextDecoder().decode(e.target.value)));
+    await tx.startNotifications();
+    rx=await svc.getCharacteristic(RX);
+    await sendMode();
+  }catch(e){s.textContent='connection failed: '+e.message;}
+};
+setInterval(()=>{
+  if(rx&&last) s.textContent='updated '+Math.round((Date.now()-last)/1000)+' s ago';
+},500);
+</script>
 </body>
 </html>
